@@ -1,0 +1,17 @@
+# Generic app deployment playbook
+# Usage: vps-deploy deploy <server> deploy
+
+vars:
+  app_dir: /opt/app
+  git_repo: ""
+  port: 3000
+
+steps:
+  - name: "Create app directory"
+    command: "mkdir -p {{ app_dir }}"
+
+  - name: "Install essential packages"
+    command: "apt-get update && apt-get install -y curl git ufw fail2ban"
+
+  - name: "Set up firewall"
+    command: "ufw --force enable && ufw allow {{ port }}/tcp && ufw allow 22/tcp"

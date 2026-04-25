@@ -1,0 +1,27 @@
+# Docker + Docker Compose playbook
+# Usage: vps-deploy deploy <server> docker
+
+vars:
+  docker_user: root
+
+steps:
+  - name: "Update system packages"
+    command: "apt-get update && apt-get upgrade -y"
+
+  - name: "Install Docker dependencies"
+    command: "apt-get install -y ca-certificates curl gnupg lsb-release"
+
+  - name: "Add Docker GPG key"
+    command: "install -m 0755 -d /etc/apt/keyrings && curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg"
+
+  - name: "Set up Docker repo"
+    command: "chmod a+r /etc/apt/keyrings/docker.gpg && echo \"deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable\" | tee /etc/apt/sources.list.d/docker.list > /dev/null"
+
+  - name: "Install Docker"
+    command: "apt-get update && apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin"
+
+  - name: "Enable and start Docker"
+    command: "systemctl enable docker && systemctl start docker"
+
+  - name: "Verify Docker"
+    command: "docker run --rm hello-world"
