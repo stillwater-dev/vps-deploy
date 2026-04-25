@@ -2,8 +2,10 @@
 
 import yaml
 from pathlib import Path
-from typing import Dict, List, Optional
-from .server import Server
+from typing import Dict, List, Optional, TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .server import Server
 
 
 def load_playbook(path: Path) -> Dict:
@@ -12,7 +14,7 @@ def load_playbook(path: Path) -> Dict:
         return yaml.safe_load(f)
 
 
-def run_playbook(server: Server, playbook_path: Path, extra_vars: Optional[Dict] = None) -> str:
+def run_playbook(server: "Server", playbook_path: Path, extra_vars: Optional[Dict] = None) -> str:
     """Execute a playbook on a server.
     
     Playbook format:
@@ -50,11 +52,11 @@ def run_playbook(server: Server, playbook_path: Path, extra_vars: Optional[Dict]
     return "\n".join(results)
 
 
-def run_command(server: Server, command: str, bg: bool = False) -> str:
+def run_command(server: "Server", command: str, bg: bool = False) -> str:
     """Run a single command."""
     return server.run(command, bg=bg)
 
 
-def upload_file(server: Server, local: str, remote: str):
+def upload_file(server: "Server", local: str, remote: str):
     """Upload a file."""
     server.upload(local, remote)

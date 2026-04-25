@@ -10,6 +10,7 @@ import paramiko
 from scp import SCPClient
 
 from .config import get_server_config
+from .commands import run_playbook as _run_playbook, load_playbook
 
 
 class Server:
@@ -99,7 +100,7 @@ class Server:
         remote_path = f"/tmp/{script_path.name}"
 
         self.upload(str(script_path), remote_path)
-        self.run(f"chmod +x {remote_path} && bash {remote_path}")
+        self.run(f"chmod +x {remote_path}")
 
         # Capture output
         stdin, stdout, stderr = self.client.exec_command(f"bash {remote_path}")
@@ -130,6 +131,12 @@ class Server:
         local_path = os.path.expanduser(local_path)
         with SCPClient(self.client.get_transport()) as scp:
             scp.get(remote_path, local_path)
+
+    def run_playbook(self, playbook_path: Path, extra_vars: Optional[dict] = None) -> str:
+        """Execute a playbook YAML file on the server."""
+        if not self.client:
+            self.connect()
+        return _run_playbook(self, playbook_path, extra_vars)
 
     def close(self):
         """Close the SSH connection."""
